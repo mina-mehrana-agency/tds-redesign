@@ -133,6 +133,7 @@ html:not(.js) .seg, html:not(.js) [data-copy], html:not(.js) [data-locate], html
 .reviews { background: var(--page); padding: 96px 0 88px; overflow-x: clip; }
 .reviews__head { display: flex; justify-content: space-between; align-items: end; gap: 30px; flex-wrap: wrap; }
 .score { display: flex; align-items: center; gap: 14px; font-size: 14.5px; font-weight: 650; line-height: 1.45; }
+.score__g { width: 42px; height: 42px; flex: none; }
 .score b { font-size: 50px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
 .rack { position: relative; margin-top: 46px; }
 .rack__rod { position: relative; z-index: 1; height: 13px; width: min(100% - 24px, 1340px); margin: auto; border-radius: 9px; background: linear-gradient(180deg, #9a6a22, #f3cd86 22%, #fff3d2 34%, #dca24a 58%, #8d5f1d 92%); box-shadow: 0 12px 16px -8px rgba(20, 40, 74, .35); }
@@ -146,6 +147,7 @@ html:not(.js) .seg, html:not(.js) [data-copy], html:not(.js) [data-locate], html
 .tag__ring--front { z-index: 3; }
 .tag__wrap { position: relative; z-index: 1; }
 .tag__card { padding: 50px 22px 20px; border-radius: 30px 30px 22px 22px; background: radial-gradient(circle at 50% 22px, #aebbd0 0 7px, #cfd8e6 10px, #fff 11px, rgba(255, 255, 255, 0) 12.5px), linear-gradient(165deg, #fff, #f7f9fd 60%, #e9eef7); box-shadow: inset 0 0 0 1px #fff, inset 0 -3px 5px rgba(60, 85, 130, .14), 0 4px 0 #c3cee0, 0 34px 38px -20px rgba(20, 40, 74, .38); }
+.tag__g { position: absolute; top: 51px; right: 22px; width: 22px; height: 22px; }
 .tag blockquote { font-size: 14.5px; line-height: 1.58; color: #33466a; margin: 10px 0 18px; }
 .tag figcaption { display: flex; align-items: center; gap: 10px; font-weight: 750; font-size: 14.5px; }
 .tag figcaption span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--navy); color: var(--brass-hi); font-size: 14px; }
