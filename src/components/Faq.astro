@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import { FAQ, PHONE, TEL } from '../lib/data';
+---
+<section class="faq solid" data-tone="light">
+  <div class="wrap faq__grid">
+    <div class="faq__text">
+      <p class="eyebrow">Good to know</p>
+      <h2>Questions before you call.</h2>
+      <p class="sub">For an estimate, send your city, a description and a photo. For car keys, add the make, model and year. Locked out or can't secure a door? Call.</p>
+      <a class="btn btn--navy" href={TEL}><Icon n="phone" />{PHONE}</a>
+    </div>
+    <div class="faq__list">
+      {FAQ.map(([q, a], i) => <details name="faq" open={i === 0}><summary><h3>{q}</h3><svg class="bolt" viewBox="0 0 44 24" aria-hidden="true"><rect class="bolt__case" x="1" y="1" width="42" height="22" rx="11" /><circle class="bolt__dot" cx="12" cy="12" r="7.500" /></svg></summary><p>{a}</p></details>)}
+    </div>
+  </div>
+</section>

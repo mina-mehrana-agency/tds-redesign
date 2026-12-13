@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import { SERVICES, GROUPS, PHONE, TEL } from '../lib/data';
+---
+<header class="top" data-top>
+  <div class="top__bar">
+    <a class="top__logo" href="/" aria-label="Trusted Door Solution Locksmith">
+      <img class="on-dark" src="/brand/logo-light.svg" alt="Trusted Door Solution Locksmith" width="1823" height="599" />
+      <img class="on-light" src="/brand/logo.svg" alt="" width="1823" height="599" />
+    </a>
+    <nav class="top__nav" aria-label="Main">
+      <details class="menu" data-menu>
+        <summary>Services <Icon n="down" s={15} /></summary>
+        <div class="menu__pane">
+          {GROUPS.map(([g, name]) => (
+            <div><p>{name}</p><ul>{SERVICES.filter((s) => s.g === g).map((s) => <li><a href={s.h}>{s.t}</a></li>)}</ul></div>
+          ))}
+        </div>
+      </details>
+      <a href="/#work">Our work</a><a href="/#areas">Areas</a><a href="/#reviews">Reviews</a><a href="/#quote">Quote</a>
+    </nav>
+    <a class="btn btn--brass btn--sm top__call" href={TEL}><Icon n="phone" s={16} />{PHONE}</a>
+    <details class="sheet" data-sheet>
+      <summary aria-label="Menu"><Icon n="menu" s={22} /></summary>
+      <div class="sheet__pane">
+        <a href="/#work">Our work</a><a href="/#areas">Areas</a><a href="/#reviews">Reviews</a><a href="/#quote">Quote</a>
+        <p>Services</p>
+        <ul>{SERVICES.map((s) => <li><a href={s.h}>{s.t}</a></li>)}</ul>
+      </div>
+    </details>
+  </div>
+</header>

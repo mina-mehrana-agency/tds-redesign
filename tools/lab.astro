@@ -1,0 +1,25 @@
+---
+---
+<html><body style="margin:0;background:#f2f5fa;overflow:hidden"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas>
+<script>
+import * as T from 'three';
+import { loadKeyGeometry, keyMaterial } from '../src/scripts/scene/kit';
+import { nightScene } from '../src/scripts/scene/night';
+import { pinScene } from '../src/scripts/scene/pins';
+const c = document.getElementById('c') as HTMLCanvasElement;
+const r = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: location.search === '?alpha', powerPreference: 'high-performance', preserveDrawingBuffer: true });
+r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+const tl = new T.TextureLoader();
+const [g, n, o] = await Promise.all([loadKeyGeometry('/3d/key.bin'), tl.loadAsync('/3d/key-n.webp'), tl.loadAsync('/3d/key-r.webp')]);
+const km = keyMaterial(n, o); const S = nightScene(r, g, km); const B = pinScene(r, g, km);
+(window as any).shotB = (t: number) => { r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight, false); r.setClearColor(0xf2f5fa, location.search === '?alpha' ? 0 : 1); B.update(t, 0, 0, 0, innerWidth, innerHeight); B.cam.updateProjectionMatrix(); r.render(B.scene, B.cam); };
+(window as any).shot = (s: number, t = 0, px = 0, py = 0) => {
+  r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight, false);
+  S.update(s, t, px, py, innerWidth, innerHeight); S.cam.updateProjectionMatrix(); const a = performance.now(); r.render(S.scene, S.cam); r.getContext().finish(); return performance.now() - a;
+};
+(window as any).shotK = () => { // the key on its own, hanging
+  const sc = new T.Scene(), k = new T.Mesh(g, km), cam = new T.PerspectiveCamera(20, innerWidth / innerHeight, 1, 100); k.rotation.set(0.1, -0.42, -Math.PI / 2, 'YXZ'); sc.add(k);
+  cam.position.set(0, -0.05, 18.4); r.setSize(innerWidth, innerHeight, false); r.setClearColor(0, 0); k.rotation.set(0, 0, 0); k.quaternion.setFromEuler(new T.Euler(0.06, -0.4, 0)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), -Math.PI / 2)); r.render(sc, cam);
+};
+(window as any).S = S; (window as any).R = r; (window as any).ready = 1; (window as any).shot(0);
+</script></body></html>

@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import { REVIEWS, GMB } from '../lib/data';
+---
+<section class="reviews solid" id="reviews" data-tone="light">
+  <div class="wrap reviews__head">
+    <div><p class="eyebrow">Google reviews</p><h2>What customers say about Kam.</h2></div>
+    <a class="score" href={GMB} target="_blank" rel="noopener">
+      <b>5.0</b><span><span class="stars" aria-hidden="true">★★★★★</span><br />66 reviews on Google</span>
+    </a>
+  </div>
+  <div class="rack" data-rack>
+    <div class="rack__rod" aria-hidden="true"></div>
+    <ul class="rack__row">
+      {REVIEWS.map(([name, text], i) => (
+        <li class="tag" data-swing style={`--i:${i}`}>
+          <svg class="tag__ring" viewBox="0 0 60 84" aria-hidden="true"><use href="#ring-back" /></svg>
+          <div class="tag__wrap"><figure class="tag__card">
+            <span class="stars" aria-label="5 out of 5">★★★★★</span>
+            <blockquote>{text}</blockquote>
+            <figcaption><span aria-hidden="true">{name[0]}</span>{name}</figcaption>
+          </figure></div>
+          <svg class="tag__ring tag__ring--front" viewBox="0 0 60 84" aria-hidden="true"><use href="#ring-front" /></svg>
+        </li>
+      ))}
+      <li class="tag tag--key" data-swing style="--i:4" aria-hidden="true">
+        <svg class="tag__ring" viewBox="0 0 60 84"><use href="#ring-back" /></svg>
+        <img src="/3d/key.webp" alt="" width="395" height="972" loading="lazy" />
+        <svg class="tag__ring tag__ring--front" viewBox="0 0 60 84"><use href="#ring-front" /></svg>
+      </li>
+    </ul>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="steel" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f6f8fb" /><stop offset=".35" stop-color="#9aa5b5" /><stop offset=".55" stop-color="#e9edf3" /><stop offset="1" stop-color="#6d7889" /></linearGradient>
+        <g id="ring-back" fill="none"><path d="M53.5 30.7A27 27 0 0 1 30 71" stroke="url(#steel)" stroke-width="4.5" /><path d="M53.5 30.7A27 27 0 0 1 30 71" stroke="#fff" stroke-opacity=".55" /></g>
+        <g id="ring-front" fill="none"><path d="M39 18.5A27 27 0 1 0 30.5 71" stroke="url(#steel)" stroke-width="4.5" /><path d="M39 18.5A27 27 0 1 0 30.5 71" stroke="#fff" stroke-opacity=".55" /></g>
+      </defs>
+    </svg>
+  </div>
+  <p class="wrap reviews__all"><a class="link" href={GMB} target="_blank" rel="noopener">Read all 66 reviews on Google <Icon n="arrow" s={16} /></a></p>
+</section>

@@ -1,0 +1,11 @@
+<!doctype html><style>
+@font-face{font-family:M;src:url(../node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2);font-weight:100 900}
+html,body{margin:0;background:#000}#c{position:relative;width:2048px;height:904px;overflow:hidden;background:#000}
+#a{position:absolute;left:0;top:0;width:620px;transform-origin:0 0;filter:brightness(0) invert(1);text-align:center}
+#a img{width:600px;display:block;margin:auto}#a p{font:800 58px/1 M;letter-spacing:.09em;margin:26px 0 0;color:#fff}
+</style><div id=c><div id=a><img src="../public/brand/logo.svg"><p>604-551-8179</p></div></div>
+<script>
+// artwork "up" is the bow end of the key (-X), so it reads upright when the key hangs
+const s=2048/5.9,cx=(-1.37+2.9)*s,cy=452,a=document.getElementById('a');
+document.querySelector('img').decode().then(()=>{const w=a.offsetWidth,h=a.offsetHeight;a.style.transform=`translate(${cx}px,${cy}px) rotate(-90deg) translate(${-w/2}px,${-h/2}px)`})
+</script>

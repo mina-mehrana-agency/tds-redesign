@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import { PHONE, TEL, SMS, SERVICES, AREAS } from '../lib/data';
+---
+<section class="final" data-final data-tone="dark">
+  <picture class="final__still"><source media="(max-aspect-ratio: 9/10)" srcset="/3d/lock-tall.webp" /><img src="/3d/lock-wide.webp" alt="" width="2000" height="1000" loading="lazy" /></picture>
+  <div class="final__veil" aria-hidden="true"></div>
+  <div class="wrap final__text">
+    <h2>Let's get your entrance working.</h2>
+    <p class="lead">Call with your location and the problem. Coquitlam · Burnaby · Port Moody.</p>
+    <div class="row">
+      <a class="btn btn--brass" href={TEL}><Icon n="phone" />Call {PHONE}</a>
+      <a class="btn btn--glass touch-only" href={SMS}><Icon n="text" />Text</a>
+      <button class="btn btn--glass" type="button" data-copy={PHONE}><Icon n="copy" /><span>Copy the number</span></button>
+    </div>
+  </div>
+</section>
+<footer class="foot solid" data-tone="dark">
+  <div class="wrap foot__grid">
+    <div class="foot__about">
+      <img src="/brand/logo-light.svg" alt="Trusted Door Solution Locksmith" width="1823" height="599" loading="lazy" />
+      <p>Mobile locksmith, car keys and door repair in Coquitlam, Burnaby and Port Moody.</p>
+      <address>626 Claremont St, Coquitlam, British Columbia V3J 0T1<br /><a href={TEL}>+1 604-551-8179</a><br /><a href="mailto:info@trusteddoorsolution.ca">info@trusteddoorsolution.ca</a></address>
+    </div>
+    <nav aria-label="Services"><p>Services</p><ul>{SERVICES.map((s) => <li><a href={s.h}>{s.t}</a></li>)}</ul></nav>
+    <nav aria-label="Service areas"><p>Service areas</p><ul>{AREAS.map(([n, h]) => <li><a href={h}>Locksmith {n}</a></li>)}</ul></nav>
+    <nav aria-label="Company"><p>Company</p><ul><li><a href="/about-us">About Kam</a></li><li><a href="/portfolio">Our work</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+  </div>
+  <div class="wrap foot__end"><p>© {new Date().getFullYear()} Trusted Door Solution Locksmith. All rights reserved.</p><p>Marketing by <a href="https://mehrana.agency/">Mehrana</a></p></div>
+</footer>
+<div class="dock" data-dock><a class="btn btn--brass" href={TEL}><Icon n="phone" />Call {PHONE}</a><a class="btn btn--navy" href={SMS}><Icon n="text" />Text</a></div>

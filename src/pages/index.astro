@@ -1,0 +1,25 @@
+---
+import '../styles/site.css';
+import Header from '../components/Header.astro'; import Stage from '../components/Stage.astro'; import Reviews from '../components/Reviews.astro';
+import Steps from '../components/Steps.astro'; import Services from '../components/Services.astro'; import Work from '../components/Work.astro';
+import Areas from '../components/Areas.astro'; import Faq from '../components/Faq.astro'; import Final from '../components/Final.astro';
+const title = 'Locksmith Coquitlam, Burnaby & Port Moody | Trusted Door Solution';
+const description = 'Mobile locksmith and door repair in Coquitlam, Burnaby and Port Moody. House lockouts, rekeying, lock changes, smart locks, car keys and commercial doors. Call 604-551-8179.';
+---
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title><meta name="description" content={description} /><meta name="robots" content="noindex, nofollow" /><meta name="theme-color" content="#0a1730" />
+    <link rel="icon" href="/favicon-32.png" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js');if(window.WebGL2RenderingContext&&innerHeight>=520&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('gl')</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <canvas class="gl-canvas" data-canvas aria-hidden="true"></canvas>
+    <Header />
+    <main id="main"><Stage /><Reviews /><Steps /><Services /><Work /><Areas /><Faq /><Final /></main>
+    <script src="../scripts/main.ts"></script>
+  </body>
+</html>

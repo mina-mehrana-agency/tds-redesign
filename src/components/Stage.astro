@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro';
+import { PHONE, TEL, GMB } from '../lib/data';
+---
+<div class="stage" data-stage data-tone="dark">
+  <div class="stage__view" aria-hidden="true">
+    <picture class="stage__still" data-still>
+      <source media="(max-aspect-ratio: 9/10)" srcset="/3d/hero-tall.webp" width="900" height="1200" />
+      <img src="/3d/hero-wide.webp" alt="" width="2400" height="1000" fetchpriority="high" decoding="async" />
+    </picture>
+    <div class="stage__veil"></div>
+    <div class="stage__wash" data-wash></div>
+  </div>
+
+  <section class="hero wrap">
+    <div class="hero__text">
+      <p class="eyebrow">Mobile locksmith · Coquitlam, Burnaby &amp; Port Moody</p>
+      <h1>Locked out? A local locksmith who comes to you, <em>24 hours.</em></h1>
+      <p class="lead">Homes, businesses and cars. Kam drives to you with the tools and parts in the van, and you hear the price before any work starts.</p>
+      <div class="row">
+        <a class="btn btn--brass" href={TEL}><Icon n="phone" />Call {PHONE}</a>
+        <button class="btn btn--glass touch-only" type="button" data-locate><Icon n="pin" /><span>Text my location</span></button>
+      </div>
+      <ul class="facts">
+        <li><a href="#reviews"><b>5.0</b> <span class="stars" aria-hidden="true">★★★★★</span> 66 reviews</a></li>
+        <li><i class="live" aria-hidden="true"></i>Open 24 hours</li>
+      </ul>
+      <p class="hero__areas">Coquitlam, Burquitlam, Burnaby, Port Moody, Port Coquitlam, Vancouver · <a href="#areas">Check your area</a></p>
+    </div>
+  </section>
+
+  <section class="help" id="help" aria-label="What's happening?">
+    <span class="anchor" id="quote"></span><span class="anchor" id="car"></span>
+    <div class="help__stick wrap">
+      <div class="panel" data-panel>
+        <p class="panel__q">What's happening?</p>
+        <div class="seg" role="radiogroup" aria-label="What's happening?" data-tabs>
+          <button type="button" role="radio" aria-checked="true" data-tab="lockout">Locked out</button>
+          <button type="button" role="radio" aria-checked="false" data-tab="lock" tabindex="-1">Lock work</button>
+          <button type="button" role="radio" aria-checked="false" data-tab="car" tabindex="-1">Car key</button>
+          <span class="seg__pill" aria-hidden="true"></span>
+        </div>
+        <div data-pane="lockout">
+          <p>Call and say your address and which door. Kam tells you the price on the phone, then comes to you.</p>
+          <a class="btn btn--brass btn--wide" href={TEL}><Icon n="phone" />Call {PHONE}</a>
+          <button class="btn btn--glass btn--wide touch-only" type="button" data-locate><Icon n="pin" /><span>Text my location</span></button>
+          <p class="panel__note touch-only">Text my location opens your messages with a map pin of where you are. Nothing is sent until you press send.</p>
+        </div>
+        {[['lock', 'What do you need?'], ['car', 'Make, model and year']].map(([id, label]) => (
+          <form data-pane={id} hidden novalidate>
+            <label>Your name<input name="name" autocomplete="name" required /></label>
+            <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="604-555-0123" required /></label>
+            <label>Email<input name="email" type="email" autocomplete="email" /></label>
+            <label>{label}
+              {id === 'lock'
+                ? <select name="service" required><option value="">Choose a service</option>{['Rekey or change locks', 'Lock repair or installation', 'Smart lock', 'Commercial locksmith', 'Door repair', 'Something else'].map((o) => <option>{o}</option>)}</select>
+                : <input name="message" placeholder="e.g. 2016 Ford Edge, no working key" />}
+            </label>
+            <button class="btn btn--brass btn--wide" type="submit">Call me back</button>
+            <p class="panel__note" data-msg aria-live="polite">In a hurry? <a href={TEL}>Call {PHONE}</a></p>
+          </form>
+        ))}
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import { SERVICES, GROUPS } from '../lib/data';
+---
+<section class="services solid" data-tone="light">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">How can we help?</p>
+      <h2>Find the right service.</h2>
+      <p class="sub">Pick who it's for. Every job starts with a look at the lock and the door together, then a price.</p>
+      <div class="seg seg--light" role="group" aria-label="How can we help?" data-groups>
+        {GROUPS.map(([g, name]) => <button type="button" aria-pressed="false" data-g={g}>{name}</button>)}
+        <span class="seg__pill" aria-hidden="true"></span>
+      </div>
+    </div>
+    <ul class="doors" data-doors>
+      {SERVICES.map((s) => (
+        <li class="door" data-g={s.g}>
+          <a href={s.h}>
+            <span class="door__frame" aria-hidden="true">
+              <span class="door__room"><Icon n="arrow" s={26} /></span>
+              <span class="door__leaf"><img src={`/work/${s.p}-480.webp`} alt={s.a} width="480" height="640" loading="lazy" decoding="async" /><i></i></span>
+            </span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

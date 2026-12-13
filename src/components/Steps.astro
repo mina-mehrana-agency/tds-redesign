@@ -1,0 +1,15 @@
+---
+import { STEPS } from '../lib/data';
+---
+<section class="steps" id="how" data-steps data-tone="light">
+  <div class="steps__stick wrap">
+    <div class="steps__text">
+      <p class="eyebrow">What happens next</p>
+      <h2>No surprises on the price.</h2>
+      <ol data-steplist>
+        {STEPS.map(([t, d], i) => <li class={i === 0 ? 'is-on' : ''}><span class="num" aria-hidden="true">{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}
+      </ol>
+    </div>
+    <img class="steps__still" src="/3d/pins.webp" alt="" width="903" height="613" loading="lazy" />
+  </div>
+</section>

@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import { WORK } from '../lib/data';
+const B = '/work/3f6cfb320fb44459bbe96ba6c8813218-960.webp', A = '/work/fdcf5dfe75314e0fb42d73a4a9e20e1e-960.webp';
+---
+<section class="work solid" id="work" data-tone="dark">
+  <div class="wrap">
+    <div class="work__head">
+      <div><p class="eyebrow">Photos from our jobs</p><h2>See the work behind the service.</h2></div>
+      <a class="link" href="/portfolio">All projects <Icon n="arrow" s={16} /></a>
+    </div>
+    <div class="work__grid">
+      <div class="swap">
+        <div class="swap__text"><h3>Double-door lock change<span>, Burnaby</span></h3><p>Old brass handlesets swapped for matte black locks on a double entrance.</p></div>
+        <div class="swap__view" data-swap style="--o:0.12">
+          <img class="swap__after" src={A} alt="After: Brown double doors with new matte black locks and handles in Burnaby" width="960" height="1280" loading="lazy" />
+          <span class="swap__shade" aria-hidden="true"></span>
+          <span class="swap__leaf swap__leaf--l"><img src={B} alt="Before: the same doors with the old locks" width="960" height="1280" loading="lazy" /></span>
+          <span class="swap__leaf swap__leaf--r" aria-hidden="true"><img src={B} alt="" width="960" height="1280" loading="lazy" /></span>
+          <span class="chip chip--l">Before</span><span class="chip chip--r">After</span>
+          <button class="swap__knob" type="button" role="slider" aria-label="Before After" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12"><Icon n="swap" s={22} /></button>
+        </div>
+        <p class="swap__hint">Same doors, same spot. Drag the glass to compare the old hardware with the new locks.</p>
+      </div>
+      <div class="ring" data-ring>
+        <div class="seg seg--dark" role="group" aria-label="Photos from our jobs" data-filter>
+          {[['all', 'All'], ['home', 'Homes'], ['business', 'Businesses'], ['car', 'Cars'], ['doors', 'Doors']].map(([g, n], i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-g={g}>{n}</button>)}
+          <span class="seg__pill" aria-hidden="true"></span>
+        </div>
+        <div class="ring__view" tabindex="0" role="group" aria-label="Photos from our jobs">
+          <ul class="ring__drum" style={`--n:${WORK.length}`}>
+            {WORK.map((w, i) => (
+              <li data-g={w.g} style={`--k:${i}`}><figure><img src={`/work/${w.p}-480.webp`} alt={w.a} width="480" height="640" loading="lazy" draggable="false" /><figcaption>{w.t}{w.c && <span>{w.c}</span>}</figcaption></figure></li>
+            ))}
+          </ul>
+          <span class="ring__floor" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

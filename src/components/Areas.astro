@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+import { AREAS, PHONE, TEL, GMB } from '../lib/data';
+import C from '../lib/cities.json';
+// tilt the flat outlines into a table-top view once, at build time
+const a = (-13 * Math.PI) / 180, sy = 0.62;
+const turn = (x: number, y: number) => [(x - 640) * Math.cos(a) - (y - 340) * Math.sin(a), ((x - 640) * Math.sin(a) + (y - 340) * Math.cos(a)) * sy];
+const tilt = (d: string) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => turn(+x, +y).map((v) => v.toFixed(1)).join(' '));
+const raw = C as any;
+const land = [
+  { id: 'North Vancouver', src: ['North Vancouver District', 'North Vancouver'], at: [470, 175], h: 9 },
+  { id: 'Coquitlam', src: ['Coquitlam'], at: [985, 330], h: 26 },
+  { id: 'Port Moody', src: ['Port Moody'], at: [750, 309], h: 20 },
+  { id: 'Vancouver', src: ['Vancouver'], at: [305, 455], h: 9 },
+  { id: 'Port Coquitlam', src: ['Port Coquitlam'], at: [978, 474], h: 9 },
+  { id: 'Burnaby', src: ['Burnaby'], at: [548, 508], h: 20 },
+  { id: '', src: ['New Westminster'], at: [0, 0], h: 6 },
+].map((l) => ({ ...l, d: l.src.map((s) => tilt(raw[s].d)).join(''), p: turn(l.at[0], l.at[1]) }));
+const home = turn(raw._home[0], raw._home[1]);
+const note = Object.fromEntries(AREAS.map(([n, , k]) => [n, k]));
+---
+<section class="areas solid" id="areas" data-tone="light">
+  <div class="wrap areas__grid">
+    <div class="areas__text">
+      <p class="eyebrow">Map and service area</p>
+      <h2>Local help, at your address.</h2>
+      <p class="sub">Based in Coquitlam, out in Burnaby and Port Moody every week. Elsewhere in Metro Vancouver? Call to check.</p>
+      <form class="find" data-find role="search" action="/#areas"><Icon n="search" /><input type="text" aria-label="Find your city or a service" placeholder="Type your city, e.g. Port Moody" autocomplete="off" /></form>
+      <ul class="cities" data-cities>
+        {AREAS.map(([n, h, k]) => <li><a href={h} data-city={n}>{n}<small>{k}</small></a></li>)}
+      </ul>
+      <dl class="where">
+        <div><dt>Home base</dt><dd><a href={GMB} target="_blank" rel="noopener">626 Claremont St, Coquitlam, BC V3J 0T1</a></dd></div>
+        <div><dt>Hours</dt><dd>Open 24 hours · <a href={TEL}>{PHONE}</a></dd></div>
+      </dl>
+    </div>
+    <figure class="map" data-map>
+      <svg viewBox="-640 -225 1260 520" role="img" aria-label="Coquitlam, Burquitlam, Burnaby, Port Moody, Port Coquitlam, Vancouver, North Vancouver">
+        {land.map((l) => (
+          <g class="land" data-city={l.id} data-kind={note[l.id] ?? 'none'} style={`--h:${l.h}`}>
+            <path class="land__shadow" d={l.d} />
+            {Array.from({ length: 10 }, (_, i) => <path class="land__wall" style={`--k:${i / 10}`} d={l.d} />)}
+            <path class="land__top" d={l.d} />
+            {l.id && <text class="land__name" x={l.p[0]} y={l.p[1]}>{l.id}</text>}
+          </g>
+        ))}
+        <g class="home" transform={`translate(${home[0].toFixed(1)} ${home[1].toFixed(1)})`}>
+          <ellipse class="home__pulse" rx="30" ry="18" /><ellipse class="home__pulse home__pulse--b" rx="30" ry="18" />
+          <g class="home__pin"><path d="M0 0C-9-16-25-27-25-45A25 25 0 0 1 25-45C25-27 9-16 0 0Z" /><path class="home__hole" d="M0-55a7.500 7.500 0 0 1 3.600 14.100L6-30H-6l2.400-10.900A7.500 7.500 0 0 1 0-55Z" /></g>
+          <rect class="home__tag" x="-76" y="14" width="152" height="36" rx="12" /><text class="home__label" x="0" y="38.5">Burquitlam</text>
+        </g>
+      </svg>
+      <figcaption>© OpenStreetMap contributors</figcaption>
+    </figure>
+  </div>
+</section>
