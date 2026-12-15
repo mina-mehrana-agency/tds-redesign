@@ -94,7 +94,7 @@ const phone = (s: string) => phoneDigits(s).replace(/^(\d{3})(\d)/, '$1-$2').rep
 const clean: Record<string, (s: string) => string> = {
   name: (s) => s.replace(/[^\p{L}\p{M}\s'’.-]/gu, '').replace(/^\s+/, '').replace(/\s{2,}/g, ' '),
   phone,
-  email: (s) => s.replace(/[^\x21-\x7e]/g, ''),
+  email: (s) => latin(s).replace(/[^\x21-\x7e]/g, ''),
 };
 for (const [n, fix] of Object.entries(clean)) {
   const el = field(n);
@@ -129,6 +129,21 @@ for (const [n, el, ok, text] of rules) {
   el.addEventListener('blur', () => { const filled = !!(el as HTMLInputElement).value, b = filled && !ok(); if (b) { mark(el, true); msg.textContent = text; msg.classList.add('is-bad'); } });
   el.addEventListener('input', () => { if (el.hasAttribute('aria-invalid') && ok()) { mark(el, false); const next = rules.find((r) => r[1].hasAttribute('aria-invalid')); msg.textContent = next?.[3] ?? ''; } });
 }
+
+// An email is Latin whatever the keyboard is set to: on a Persian, Russian or Greek layout the key still writes its own
+// Latin letter. Where the key is unknown (phone keyboards, pasting) the field says what it needs instead of staying silent.
+const mail = field('email'), foreign = /[^\x00-\x7f]/;
+const keyOf = (e: KeyboardEvent) => {
+  const [, l, d] = e.code.match(/^(?:Key([A-Z])|Digit(\d))$/) ?? [];
+  return l ? l.toLowerCase() : d ? (e.shiftKey ? ')!@#$%^&*('[+d] : d) : ({ Minus: e.shiftKey ? '_' : '-', Equal: e.shiftKey ? '+' : '=', Period: '.' } as Record<string, string>)[e.code] ?? '';
+};
+mail.addEventListener('keydown', (e) => {
+  if (e.key.length !== 1 || !foreign.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !e.code) return;
+  e.preventDefault(); const ch = keyOf(e); if (ch && !document.execCommand('insertText', false, ch)) { mail.value += ch; mail.dispatchEvent(new Event('input', { bubbles: true })); }
+});
+const LATIN = 'Use English letters for the email.';
+mail.addEventListener('beforeinput', (e) => { if (foreign.test((e.data ?? e.dataTransfer?.getData('text') ?? '').replace(/[۰-۹٠-٩]/g, ''))) setTimeout(() => { msg.textContent = LATIN; msg.classList.add('is-bad'); }); else if (msg.textContent === LATIN) msg.textContent = ''; });
+mail.addEventListener('blur', () => { if (msg.textContent === LATIN) msg.textContent = ''; });
 
 const asked = () => { const on = need.value === 'Car key'; car.hidden = !on; ask.classList.toggle('is-car', on); };
 need.addEventListener('change', asked);
