@@ -34,32 +34,24 @@ import { PHONE, TEL, GMB } from '../lib/data';
     <div class="help__stick wrap">
       <div class="panel" data-panel>
         <p class="panel__q">What's happening?</p>
-        <div class="seg" role="radiogroup" aria-label="What's happening?" data-tabs>
-          <button type="button" role="radio" aria-checked="true" data-tab="lockout">Locked out</button>
-          <button type="button" role="radio" aria-checked="false" data-tab="lock" tabindex="-1">Lock work</button>
-          <button type="button" role="radio" aria-checked="false" data-tab="car" tabindex="-1">Car key</button>
-          <span class="seg__pill" aria-hidden="true"></span>
+        <p>Call and say your address and which door. Kam tells you the price on the phone, then comes to you.</p>
+        <div class="panel__row">
+          <a class="btn btn--brass" href={TEL}><Icon n="phone" />Call {PHONE}</a>
+          <button class="btn btn--glass touch-only" type="button" data-locate><Icon n="pin" /><span>Text my location</span></button>
         </div>
-        <div data-pane="lockout">
-          <p>Call and say your address and which door. Kam tells you the price on the phone, then comes to you.</p>
-          <a class="btn btn--brass btn--wide" href={TEL}><Icon n="phone" />Call {PHONE}</a>
-          <button class="btn btn--glass btn--wide touch-only" type="button" data-locate><Icon n="pin" /><span>Text my location</span></button>
-          <p class="panel__note touch-only">Text my location opens your messages with a map pin of where you are. Nothing is sent until you press send.</p>
-        </div>
-        {[['lock', 'What do you need?'], ['car', 'Make, model and year']].map(([id, label]) => (
-          <form data-pane={id} hidden novalidate>
-            <label>Your name<input name="name" autocomplete="name" required /></label>
-            <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="604-555-0123" required /></label>
-            <label>Email<input name="email" type="email" autocomplete="email" /></label>
-            <label>{label}
-              {id === 'lock'
-                ? <select name="service" required><option value="">Choose a service</option>{['Rekey or change locks', 'Lock repair or installation', 'Smart lock', 'Commercial locksmith', 'Door repair', 'Something else'].map((o) => <option>{o}</option>)}</select>
-                : <input name="message" placeholder="e.g. 2016 Ford Edge, no working key" />}
-            </label>
-            <button class="btn btn--brass btn--wide" type="submit">Call me back</button>
-            <p class="panel__note" data-msg aria-live="polite">In a hurry? <a href={TEL}>Call {PHONE}</a></p>
-          </form>
-        ))}
+        <p class="panel__note touch-only">Text my location opens your messages with a map pin of where you are. Nothing is sent until you press send.</p>
+        <form data-ask novalidate>
+          <p class="panel__or">or</p>
+          <div class="ask__need"><label for="need" id="need-label">What do you need?</label>
+            <select name="service" id="need" required><option value="">Choose a service</option>{['Locked out', 'Car key', 'Rekey or change locks', 'Lock repair or installation', 'Smart lock', 'Commercial locksmith', 'Door repair', 'Something else'].map((o) => <option>{o}</option>)}</select>
+          </div>
+          <label class="ask__car" hidden>Make, model and year<input name="message" placeholder="2016 Ford Edge" maxlength="80" /></label>
+          <label>Your name<input name="name" autocomplete="name" maxlength="60" required /></label>
+          <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="604-555-0123" required /></label>
+          <label>Email<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" /></label>
+          <button class="btn btn--white" type="submit">Call me back</button>
+          <p class="panel__note" data-msg aria-live="polite"></p>
+        </form>
       </div>
     </div>
   </section>

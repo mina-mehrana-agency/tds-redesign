@@ -18,7 +18,11 @@ export async function start() {
   try { r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { root.classList.remove('gl'); return; }
   r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.setClearColor(0, 0);
   let dpr = Math.min(devicePixelRatio || 1, coarse ? 2 : 1.6), w = 0, h = 0;
-  const size = () => { w = canvas.clientWidth; h = canvas.clientHeight; r.setPixelRatio(dpr); r.setSize(w, h, false); };
+  const head = document.querySelector<HTMLElement>('[data-top]')!;
+  let band: [number, number] = [80, 400]; // what the form leaves free above itself on upright screens
+  const measure = () => { const top = head.offsetTop + head.offsetHeight + 8; band = [top, Math.max(panel.offsetTop - 8, top + 110)]; };
+  const size = () => { w = canvas.clientWidth; h = canvas.clientHeight; r.setPixelRatio(dpr); r.setSize(w, h, false); measure(); };
+  new ResizeObserver(measure).observe(panel);
   size(); addEventListener('resize', () => { if (canvas.clientWidth !== w || canvas.clientHeight !== h) size(); });
 
   const tl = new T.TextureLoader();
@@ -54,7 +58,7 @@ export async function start() {
     if (prep < 3 && shown && (quiet > 0.35 || s > 3.85)) prepare();
     if (a.bottom > h * 0.98 || (a.bottom > 0 && s >= 0 && s < END - 0.02)) {
       s = follow(s, Math.max(0, Math.min(END, -a.top / h)), dt);
-      night.update(s, time, px, py, w, h); night.cam.updateProjectionMatrix(); r.render(night.scene, night.cam);
+      night.update(s, time, px, py, w, h, band); night.cam.updateProjectionMatrix(); r.render(night.scene, night.cam);
       wash.style.opacity = String(smooth(span(s, 3.3, 3.85)));
       const out = String(1 - smooth(span(s, 2.56, 2.85))), tall = w / h < 0.9;
       panel.style.opacity = veil.style.opacity = out; panel.style.visibility = s > 2.86 ? 'hidden' : '';

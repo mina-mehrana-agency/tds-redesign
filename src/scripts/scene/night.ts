@@ -81,8 +81,17 @@ export function nightScene(renderer: T.WebGLRenderer, keyGeo: T.BufferGeometry, 
   type View = { t: [number, number, number]; az: number; el: number; d: number; sx: number; sy: number };
   const mix = (a: View, b: View, k: number): View => ({ t: [0, 1, 2].map((i) => lerp(a.t[i], b.t[i], k)) as [number, number, number], az: lerp(a.az, b.az, k), el: lerp(a.el, b.el, k), d: lerp(a.d, b.d, k), sx: lerp(a.sx, b.sx, k), sy: lerp(a.sy, b.sy, k) });
 
+  // upright screens: fit the lock between the header and the form, whatever height the form has
+  const LOCK = 6.44, TAN = 2 * Math.tan((FOV * Math.PI) / 360);
+  const fit = (a: View, h: number, [top, bottom]: [number, number], part: number): View => {
+    const d = Math.max(a.d, (LOCK * h) / (TAN * part * (bottom - top)));
+    const x = -a.t[0], y = -a.t[1], z = 1 - a.t[2], sa = Math.sin(a.az), ca = Math.cos(a.az), se = Math.sin(a.el), ce = Math.cos(a.el);
+    const up = -x * sa * se + y * ce - z * ca * se, depth = d - (x * sa * ce + y * se + z * ca * ce);
+    return { ...a, d, sy: ((top + bottom) / 2 - h / 2) / h + up / depth / TAN };
+  };
+
   /** s: scroll in screens. 0–1 hero, then the lock. px/py: pointer −1..1 */
-  function update(s: number, time: number, px: number, py: number, w: number, h: number) {
+  function update(s: number, time: number, px: number, py: number, w: number, h: number, band?: [number, number]) {
     const tall = w / h < 0.9;
     const V: Record<string, View> = tall ? {
       hero: { t: [-14.5, -7.2, 52], az: 0.02, el: 0.02, d: 25, sx: 0, sy: -0.25 },
@@ -97,6 +106,7 @@ export function nightScene(renderer: T.WebGLRenderer, keyGeo: T.BufferGeometry, 
       wide: { t: [-39.5, 4, 0], az: 0.06, el: 0.03, d: 165, sx: 0, sy: 0 },
       thru: { t: [-39.5, 4, -30], az: 0.0, el: 0.0, d: 34, sx: 0, sy: 0 },
     };
+    if (tall && band) { V.look = fit(V.look, h, band, 0.8); V.turn = fit(V.turn, h, band, 0.88); }
     const fly = easeInOut(span(s, 0.04, 1.0));
     const ins = span(s, 1.12, 1.95), turn = easeInOut(span(s, 2.02, 2.5));
     const dip = smooth(span(s, 2.5, 2.68)) * (1 - smooth(span(s, 2.95, 3.2)));

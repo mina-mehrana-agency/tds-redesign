@@ -44,22 +44,101 @@ $$('.seg').forEach((s) => { pill(s); new ResizeObserver(() => pill(s)).observe(s
 document.fonts?.ready.then(() => $$('.seg').forEach(pill));
 
 // ---- What's happening?
-const tabs = $('[data-tabs]'), panes = $$('[data-pane]');
-function pick(id: string) {
-  $$('button', tabs).forEach((b) => { const on = b.dataset.tab === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-  panes.forEach((p) => (p.hidden = p.dataset.pane !== id)); pill(tabs);
+// One form, nothing to switch. Only "Car key" asks one thing more, and it opens beside the answer, so nothing moves.
+const ask = $<HTMLFormElement>('[data-ask]'), need = $<HTMLSelectElement>('select', ask), car = $('.ask__car', ask), msg = $('[data-msg]', ask);
+const field = (n: string) => $<HTMLInputElement>(`[name=${n}]`, ask);
+
+// the browser's white list cannot be styled, so a list of our own drives the real <select> behind it
+function listbox(sel: HTMLSelectElement) {
+  const label = sel.labels![0], opts = [...sel.options].filter((o) => o.value), blank = sel.options[0].text;
+  const box = document.createElement('div'); box.className = 'pick';
+  box.innerHTML = `<button type="button" class="pick__btn" id="${sel.id}-btn" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${sel.id}-list" aria-labelledby="${label.id} ${sel.id}-btn"></button><ul class="pick__list" id="${sel.id}-list" role="listbox" aria-labelledby="${label.id}" hidden>${opts.map((o, i) => `<li role="option" id="${sel.id}-${i}" aria-selected="false">${o.text}</li>`).join('')}</ul>`;
+  const btn = $('button', box), list = $('ul', box), items = $$('li', list); let at = -1, typed = '', timer = 0;
+  sel.hidden = true; sel.after(box); label.htmlFor = btn.id;
+  const isOpen = () => !list.hidden;
+  const move = (i: number) => { at = Math.max(0, Math.min(items.length - 1, i)); items.forEach((li, k) => li.classList.toggle('is-at', k === at)); btn.setAttribute('aria-activedescendant', items[at].id); items[at].scrollIntoView({ block: 'nearest' }); };
+  const open = () => {
+    const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom - 14, above = r.top - $('[data-top]').getBoundingClientRect().bottom - 14;
+    list.hidden = false; list.style.maxHeight = ''; const want = list.offsetHeight, up = below < want && above > below;
+    list.classList.toggle('is-up', up); list.style.maxHeight = Math.max(130, up ? above : below) + 'px';
+    btn.setAttribute('aria-expanded', 'true'); move(Math.max(0, sel.selectedIndex - 1));
+  };
+  const close = () => { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.removeAttribute('aria-activedescendant'); };
+  const choose = (i: number) => { sel.value = opts[i].value; sel.dispatchEvent(new Event('change', { bubbles: true })); close(); };
+  const show = () => { btn.textContent = sel.value || blank; btn.classList.toggle('is-blank', !sel.value); items.forEach((li, i) => li.setAttribute('aria-selected', String(opts[i].value === sel.value))); };
+  sel.addEventListener('change', show); show();
+  btn.addEventListener('click', () => (isOpen() ? close() : open()));
+  btn.addEventListener('blur', close);
+  list.addEventListener('pointerdown', (e) => e.preventDefault()); // keeps the focus on the button
+  list.addEventListener('pointermove', (e) => { const i = items.indexOf((e.target as Element).closest('li')!); if (i > -1 && i !== at) move(i); });
+  list.addEventListener('click', (e) => { const i = items.indexOf((e.target as Element).closest('li')!); if (i > -1) choose(i); });
+  btn.addEventListener('keydown', (e) => {
+    const step = ({ ArrowDown: 1, ArrowUp: -1 } as Record<string, number>)[e.key];
+    if (step) { e.preventDefault(); isOpen() ? move(at + step) : open(); }
+    else if (e.key === 'Escape' && isOpen()) { e.preventDefault(); close(); }
+    else if (isOpen() && (e.key === 'Home' || e.key === 'End')) { e.preventDefault(); move(e.key === 'Home' ? 0 : items.length - 1); }
+    else if (isOpen() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(at); }
+    else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey) { // type the first letters to jump
+      typed += e.key.toLowerCase(); clearTimeout(timer); timer = window.setTimeout(() => (typed = ''), 700);
+      const i = opts.findIndex((o) => o.text.toLowerCase().startsWith(typed)); if (i > -1) { if (!isOpen()) open(); move(i); }
+    }
+  });
+  return btn;
 }
-tabs.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-tab]'); if (b) pick(b.dataset.tab!); });
-tabs.addEventListener('keydown', (e) => {
-  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
-  const l = $$('button', tabs), n = l[(l.indexOf(document.activeElement as HTMLElement) + d + l.length) % l.length]; n.focus(); pick(n.dataset.tab!);
-});
-const hash = () => { if (location.hash === '#quote') pick('lock'); if (location.hash === '#car') pick('car'); if (location.hash === '#help') pick('lockout'); };
+const needBtn = listbox(need);
+
+// each field only takes what belongs in it, while typing, pasting and autofilling
+const latin = (s: string) => s.replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) & 15)); // digits from a Persian or Arabic keyboard
+const phoneDigits = (s: string) => latin(s).replace(/\D/g, '').replace(/^1/, '').slice(0, 10); // no area code starts with 1, so a leading 1 is +1
+const phone = (s: string) => phoneDigits(s).replace(/^(\d{3})(\d)/, '$1-$2').replace(/^(\d{3}-\d{3})(\d)/, '$1-$2');
+const clean: Record<string, (s: string) => string> = {
+  name: (s) => s.replace(/[^\p{L}\p{M}\s'’.-]/gu, '').replace(/^\s+/, '').replace(/\s{2,}/g, ' '),
+  phone,
+  email: (s) => s.replace(/[^\x21-\x7e]/g, ''),
+};
+for (const [n, fix] of Object.entries(clean)) {
+  const el = field(n);
+  const run = () => {
+    const was = el.value, now = fix(was); if (now === was) return;
+    const caret = el.type === 'email' ? null : el.selectionStart, left = caret === null ? 0 : phoneDigits(was.slice(0, caret)).length;
+    el.value = now; if (caret === null) return;
+    let c = Math.min(now.length, fix(was.slice(0, caret)).length);
+    if (n === 'phone') { c = 0; for (let d = 0; c < now.length && d < left; c++) if (now[c] !== '-') d++; }
+    el.setSelectionRange(c, c);
+  };
+  el.addEventListener('input', (e) => { if (!(e as InputEvent).isComposing) run(); });
+  el.addEventListener('compositionend', run); el.addEventListener('change', run);
+}
+const tel = field('phone'), lone = () => tel.selectionStart === tel.selectionEnd;
+// a full number takes no more digits, and Backspace steps over the dash to the digit before it
+tel.addEventListener('beforeinput', (e) => { if (e.inputType === 'insertText' && lone() && phoneDigits(tel.value).length === 10) e.preventDefault(); });
+tel.addEventListener('keydown', (e) => { const c = tel.selectionStart!; if (e.key === 'Backspace' && lone() && tel.value[c - 1] === '-') tel.setSelectionRange(c - 1, c - 1); });
+const rules: [string, HTMLElement, () => boolean, string][] = [
+  ['service', needBtn, () => !!need.value, 'Choose what you need.'],
+  ['name', field('name'), () => (field('name').value.match(/\p{L}/gu) ?? []).length > 1, 'Type your name, letters only.'],
+  ['phone', field('phone'), () => /^[2-9]\d\d-[2-9]\d\d-\d{4}$/.test(field('phone').value), 'Type a 10-digit phone number, like 604-555-0123.'],
+  ['email', field('email'), () => !field('email').value || /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i.test(field('email').value), 'Check the email address.'],
+];
+msg.id = 'ask-msg';
+const mark = (el: HTMLElement, bad: boolean) => { if (bad) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', msg.id); } else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); } };
+/** marks every wrong field, names the first one */
+const check = () => { const bad = rules.filter(([, el, ok]) => { const b = !ok(); mark(el, b); return b; }); msg.textContent = bad[0]?.[3] ?? ''; msg.classList.toggle('is-bad', bad.length > 0); return bad; };
+// a field is judged when it is left, not while it is being typed
+for (const [n, el, ok, text] of rules) {
+  if (n === 'service') { need.addEventListener('change', () => { if (el.hasAttribute('aria-invalid')) check(); }); continue; }
+  el.addEventListener('blur', () => { const filled = !!(el as HTMLInputElement).value, b = filled && !ok(); if (b) { mark(el, true); msg.textContent = text; msg.classList.add('is-bad'); } });
+  el.addEventListener('input', () => { if (el.hasAttribute('aria-invalid') && ok()) { mark(el, false); const next = rules.find((r) => r[1].hasAttribute('aria-invalid')); msg.textContent = next?.[3] ?? ''; } });
+}
+
+const asked = () => { const on = need.value === 'Car key'; car.hidden = !on; ask.classList.toggle('is-car', on); };
+need.addEventListener('change', asked);
+// links that already say what is wrong fill in the answer
+const hash = () => { const v = ({ '#car': 'Car key', '#help': 'Locked out' } as Record<string, string>)[location.hash]; if (v) { need.value = v; need.dispatchEvent(new Event('change')); } };
 addEventListener('hashchange', hash); hash();
-$$<HTMLFormElement>('form[data-pane]').forEach((f) => f.addEventListener('submit', (e) => {
-  e.preventDefault(); if (!f.reportValidity()) return;
-  $('[data-msg]', f).textContent = 'Local design preview: this form is not connected yet, nothing was sent.';
-}));
+ask.addEventListener('submit', (e) => {
+  e.preventDefault(); const bad = check(); if (bad.length) return bad[0][1].focus();
+  msg.textContent = 'Local design preview: this form is not connected yet, nothing was sent.';
+});
 $$('[data-locate]').forEach((b) => b.addEventListener('click', () => {
   const go = (t: string) => location.assign(`sms:+16045518179?&body=${encodeURIComponent(t)}`), l = $('span', b), was = l.textContent;
   if (!navigator.geolocation) return go("Hi Kam, I'm locked out at: ");
